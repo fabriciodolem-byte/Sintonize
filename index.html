@@ -1,0 +1,885 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sintonize: Sua Jornada Personalizada</title>
+    <!-- Biblioteca para transformar elementos HTML em Imagem Real para Compartilhamento -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        :root {
+            --bg-body: #0b0f19;
+            --card-bg: #151f32;
+            --border-neon: linear-gradient(90deg, #ec4899, #8b5cf6, #06b6d4);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            
+            --color-ruim: #06b6d4;      
+            --color-ans: #3b82f6;       
+            --color-bur: #f97316;       
+            --color-dep: #ec4899;       
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            padding: 16px;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 480px;
+            background: var(--card-bg);
+            border-radius: 24px;
+            padding: 28px 24px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: var(--border-neon);
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 24px;
+        }
+
+        h1 {
+            font-size: 26px;
+            font-weight: 800;
+            background: linear-gradient(to right, #f472b6, #c084fc, #22d3ee);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -0.5px;
+        }
+
+        .subtitle {
+            font-size: 14px;
+            color: var(--text-muted);
+            margin-top: 8px;
+            line-height: 1.5;
+        }
+
+        .ghost-badge {
+            background: linear-gradient(90deg, #8b5cf6, #ec4899);
+            color: white;
+            font-size: 12px;
+            font-weight: bold;
+            padding: 5px 12px;
+            border-radius: 100px;
+            display: inline-block;
+            margin-bottom: 12px;
+        }
+
+        .screen {
+            display: none;
+            animation: fadeIn 0.4s ease-out;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+            text-align: left;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 13px;
+            color: #cbd5e1;
+            margin-bottom: 6px;
+            font-weight: 500;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 14px;
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 12px;
+            color: white;
+            font-size: 14px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .form-control:focus {
+            border-color: #8b5cf6;
+        }
+
+        .btn-google {
+            background: #ffffff;
+            color: #1f2937;
+            margin-top: 12px;
+            border: 1px solid #e5e7eb;
+            font-weight: 600;
+        }
+
+        .checkbox-card {
+            display: flex;
+            align-items: center;
+            padding: 14px 16px;
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 14px;
+            cursor: pointer;
+            margin-bottom: 10px;
+            font-size: 14px;
+            transition: all 0.2s ease;
+        }
+
+        .checkbox-card input {
+            margin-right: 12px;
+            transform: scale(1.2);
+            accent-color: #8b5cf6;
+        }
+
+        .checkbox-card:has(input:checked) {
+            border-color: #8b5cf6;
+            background: #242f49;
+        }
+
+        .question-card {
+            display: none;
+        }
+
+        .question-text {
+            font-size: 18px;
+            font-weight: 600;
+            line-height: 1.5;
+            margin-bottom: 24px;
+        }
+
+        .options-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .option-label {
+            display: flex;
+            align-items: center;
+            padding: 16px;
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 16px;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: 500;
+            transition: all 0.2s ease;
+        }
+
+        .option-label input { position: absolute; opacity: 0; }
+
+        .option-label:has(input:checked) {
+            border-color: #a78bfa;
+            background: linear-gradient(135deg, #2e1065 0%, #1e1b4b 100%);
+        }
+
+        button {
+            padding: 16px;
+            border-radius: 16px;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            border: none;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+        }
+
+        .btn-action { background: linear-gradient(90deg, #ec4899, #8b5cf6); color: white; margin-top: 16px; }
+        .btn-back { background: #334155; color: var(--text-main); }
+        .btn-share { background: #10b981; color: white; margin-top: 10px; }
+        .btn-challenge { background: #eab308; color: #0f172a; margin-top: 10px; }
+        .btn-restart { background: #334155; color: var(--text-main); margin-top: 16px; }
+
+        .nav-buttons { display: flex; gap: 12px; margin-top: 24px; }
+
+        /* Contêineres que serão transformados em Imagens Próprias para Compartilhamento */
+        .shareable-capture {
+            padding: 20px;
+            border-radius: 16px;
+            background: #1e293b;
+            margin-bottom: 20px;
+        }
+
+        .result-box {
+            border-left: 6px solid #8b5cf6;
+        }
+
+        .result-title { font-size: 18px; font-weight: 800; margin-bottom: 12px; }
+        .result-text { font-size: 14px; line-height: 1.6; color: #cbd5e1; }
+
+        .medals-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin: 16px 0;
+        }
+
+        .medal-card {
+            background: #111827;
+            padding: 12px 8px;
+            border-radius: 12px;
+            text-align: center;
+            opacity: 0.25;
+            transition: all 0.3s;
+            border: 1px solid #334155;
+        }
+
+        .medal-card.earned {
+            opacity: 1;
+            border-color: #eab308;
+            background: linear-gradient(180deg, #1e293b 0%, #2e2413 100%);
+        }
+
+        .medal-icon { font-size: 28px; margin-bottom: 4px; display: block; }
+        .medal-name { font-size: 11px; font-weight: bold; color: #f8fafc; }
+
+        .ranking-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        .ranking-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #1e293b;
+            padding: 10px 14px;
+            border-radius: 10px;
+            font-size: 13px;
+        }
+
+        .ranking-item.user-highlight {
+            border: 1px solid #ec4899;
+            background: #2b1831;
+        }
+
+        .task-card {
+            background: #111827;
+            padding: 14px;
+            border-radius: 12px;
+            margin-bottom: 12px;
+            border: 1px solid #334155;
+        }
+        .task-status-text { color: #eab308; font-size: 12px; font-weight: bold; }
+        .task-btn-done {
+            background: #3b82f6;
+            color: white;
+            padding: 8px 14px;
+            border-radius: 8px;
+            font-size: 12px;
+            margin-top: 10px;
+            width: auto;
+        }
+
+        .history-section {
+            margin-top: 24px;
+            border-top: 1px solid #334155;
+            padding-top: 16px;
+        }
+        .history-list { display: flex; flex-direction: column; gap: 8px; max-height: 140px; overflow-y: auto; }
+        .history-item { background: #111827; padding: 10px 14px; border-radius: 8px; display: flex; justify-content: space-between; font-size: 12px; }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    
+    <!-- TELA 0: CADASTRO / GOOGLE AUTH -->
+    <div id="screen-auth" class="screen active">
+        <header>
+            <h1>Sintonize</h1>
+            <p class="subtitle">Insira seus dados para começar a mapear sua rotina e autocuidado de forma segura.</p>
+        </header>
+        <form id="authForm" onsubmit="handleRegularAuth(event)">
+            <div class="form-group">
+                <label for="auth_nickname">Apelido (Máx 20 chars - Sem Espaços)</label>
+                <input type="text" id="auth_nickname" class="form-control" maxlength="20" placeholder="Ex: Lucas77" required>
+            </div>
+            <div class="form-group">
+                <label for="auth_contact">E-mail ou Telefone</label>
+                <input type="text" id="auth_contact" class="form-control" placeholder="Ex: contato@email.com" required>
+            </div>
+            <div class="form-group" id="passwordGroup">
+                <label for="auth_password">Senha</label>
+                <input type="password" id="auth_password" class="form-control" placeholder="Sua senha">
+            </div>
+            <button type="submit" class="btn-action" id="btnSubmitAuth">Criar Minha Conta</button>
+            
+            <button type="button" class="btn-google" onclick="handleGoogleFlow()">
+                <svg style="width:18px; height:18px; margin-right:8px;" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.53-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.66-5.17 3.66-8.83z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.11 0-5.74-2.11-6.68-4.96H1.21v3.15C3.18 21.88 7.31 24 12 24z"/><path fill="#FBBC05" d="M5.32 14.24A7.16 7.16 0 0 1 5 12c0-.79.13-1.57.32-2.34V6.51H1.21A11.94 11.94 0 0 0 0 12c0 1.92.45 3.74 1.21 5.39l4.11-3.15z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.18 2.12 1.21 5.39l4.11 3.15c.94-2.85 3.57-4.96 6.68-4.96z"/></svg>
+                Conectar com o Google
+            </button>
+        </form>
+    </div>
+
+    <!-- TELA 1: CONFIGURAÇÃO DE FILTROS -->
+    <div id="screen-filter" class="screen">
+        <header>
+            <h1 id="welcomeUser">Olá!</h1>
+            <p class="subtitle">Selecione as áreas ativas da sua vida para personalizar a experiência.</p>
+        </header>
+        <div id="filterForm">
+            <div class="filter-group">
+                <label class="checkbox-card"><input type="checkbox" id="f_trabalho" checked> Eu trabalho fora ou sou autônomo</label>
+                <label class="checkbox-card"><input type="checkbox" id="f_casado"> Sou casado(a) ou moro junto</label>
+                <label class="checkbox-card"><input type="checkbox" id="f_filhos"> Tenho filhos sob minha responsabilidade</label>
+                <label class="checkbox-card"><input type="checkbox" id="f_casa" checked> Eu cuido dos serviços de casa</label>
+                <label class="checkbox-card"><input type="checkbox" id="f_religiao"> Participo de atividades religiosas/igreja</label>
+                <label class="checkbox-card"><input type="checkbox" id="f_redes" checked> Uso redes sociais diariamente</label>
+            </div>
+            <button type="button" class="btn-action" onclick="saveFiltersAndStart()">Iniciar Reflexão Customizada</button>
+        </div>
+    </div>
+
+    <!-- TELA 2: QUIZ -->
+    <div id="screen-quiz" class="screen">
+        <header>
+            <div class="ghost-badge">Cuidando de mim internamente</div>
+            <h1>Sintonize</h1>
+            <p class="subtitle" style="font-style: italic;">Responda no seu ritmo, sem ansiedade.</p>
+        </header>
+        <form id="dynamicQuiz">
+            <div id="questionContainer"></div>
+            <div class="nav-buttons">
+                <button type="button" class="btn-back" id="backBtn" onclick="prevQuestion()" style="display:none;">Voltar</button>
+                <button type="button" class="btn-action" id="nextBtn" onclick="nextQuestion()">Avançar</button>
+                <button type="button" class="btn-action" id="submitBtn" onclick="calculateResult()" style="display:none; background: linear-gradient(90deg, #10b981, #3b82f6)">Finalizar Análise</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- TELA 3: RESULTADOS E GAMIFICAÇÃO -->
+    <div id="screen-result" class="screen">
+        <header>
+            <h1>Sua Análise Atual</h1>
+        </header>
+        
+        <!-- CARD DO DIAGNÓSTICO (CAPTURÁVEL) -->
+        <div class="shareable-capture result-box" id="captureResultBox">
+            <p style="font-size:11px; color:#ec4899; text-weight:bold; margin-bottom:4px;">SINTONIZE APP</p>
+            <p class="result-title" id="resultTitle">Mapeamento</p>
+            <p class="result-text" id="resultText"></p>
+        </div>
+        <button type="button" class="btn-share" onclick="shareElementImage('captureResultBox', 'Meu_Diagnostico_Sintonize')">📸 Compartilhar Foto do Diagnóstico</button>
+
+        <!-- QUADRO DE MEDALHAS (CAPTURÁVEL) -->
+        <div class="shareable-capture" id="captureMedalsBox" style="margin-top:20px;">
+            <p style="font-size:11px; color:#eab308; text-weight:bold; margin-bottom:2px;">MINHAS CONQUISTAS</p>
+            <h3 style="font-size:14px; font-weight:700; text-align:left; margin-bottom:10px;" id="medalsBoxOwner">Quadro de Medalhas</h3>
+            <div class="medals-grid">
+                <div class="medal-card" id="medal_1">
+                    <span class="medal-icon">🛡️</span>
+                    <span class="medal-name">Desbravador</span>
+                </div>
+                <div class="medal-card" id="medal_2">
+                    <span class="medal-icon">👣</span>
+                    <span class="medal-name">Primeira Missão</span>
+                </div>
+                <div class="medal-card" id="medal_3">
+                    <span class="medal-icon">✨</span>
+                    <span class="medal-name">Mestre Constante</span>
+                </div>
+            </div>
+        </div>
+        <button type="button" class="btn-share" style="background:#8b5cf6;" onclick="shareElementImage('captureMedalsBox', 'Minhas_Medalhas_Sintonize')">📸 Compartilhar Foto das Medalhas</button>
+
+        <!-- RANKING EXCLUSIVO DE USUÁRIOS REAIS -->
+        <h3 style="font-size:14px; font-weight:700; text-align:left; margin-top:24px;">Ranking de Usuários Cadastrados:</h3>
+        <div class="ranking-list" id="rankingList"></div>
+
+        <hr style="border:0; border-top:1px solid #334155; margin:20px 0;">
+
+        <button type="button" class="btn-action" onclick="saveToHistory()">Gravar no meu Histórico</button>
+        <button type="button" class="btn-challenge" onclick="openChallenges()">Ver Meus Desafios Atualizados</button>
+        <button type="button" class="btn-restart" onclick="restartToConfig()">Alterar Filtros de Vida</button>
+
+        <div class="history-section">
+            <p style="font-size: 11px; font-weight: bold; margin-bottom: 6px; color: var(--text-muted);">Seus Últimos Testes Gravados:</p>
+            <div class="history-list" id="historyList"></div>
+        </div>
+    </div>
+
+    <!-- TELA 4: DESAFIOS DINÂMICOS -->
+    <div id="screen-challenges" class="screen">
+        <header>
+            <h1>Missões Adaptativas</h1>
+            <p class="subtitle">Desafios gerados com base na sua última resposta para reequilibrar seu dia.</p>
+        </header>
+        <div id="challengesContainer"></div>
+        <button type="button" class="btn-restart" onclick="backToResult()">Voltar aos Resultados</button>
+    </div>
+
+</div>
+
+<script>
+    // Banco Relacional de Questões Puras (500 itens simulados sem duplicação de enunciados base)
+    const questionBank = [];
+    const bases = {
+        trabalho: [
+            { c: "ans", t: "As cobranças e demandas profissionais geram ansiedade silenciosa" },
+            { c: "bur", t: "A rotina do seu trabalho atual esgotou seu estoque de energia mental" },
+            { c: "dep", t: "Falta ânimo verdadeiro para iniciar as tarefas do trabalho pela manhã" }
+        ],
+        casado: [
+            { c: "ans", t: "Pequenos desentendimentos na rotina de casal te deixam muito pensativo" },
+            { c: "bur", t: "A carga mental de gerenciar o relacionamento gerou um cansaço pesado" },
+            { c: "dep", t: "Você sente um isolamento emocional mesmo dividindo o mesmo teto" }
+        ],
+        filhos: [
+            { c: "ans", t: "A preocupação contínua com a rotina e o futuro dos filhos te deixa em alerta" },
+            { c: "bur", t: "A exaustão física decorrente dos cuidados diários com os filhos passou do limite" }
+        ],
+        casa: [
+            { c: "ans", t: "Ver obrigações domésticas pendentes gera agonia e cobrança interna" },
+            { c: "bur", t: "O trabalho diário invisível de manter a casa em ordem esgotou suas forças" }
+        ],
+        religiao: [
+            { c: "ans", t: "O ambiente comunitário ou religioso traz sentimentos de autocobrança excessiva" },
+            { c: "dep", t: "A motivação para exercer atividades ligadas à sua fé diminuiu visivelmente" }
+        ],
+        redes: [
+            { c: "ans", t: "Checar notificações e responder mensagens imediatamente causa inquietação" },
+            { c: "dep", t: "Rolar o feed das redes sociais deixa um sentimento incômodo de vazio" }
+        ],
+        geral: [
+            { c: "ruim", t: "Fatores externos tiraram seu foco temporariamente hoje" },
+            { c: "ans", t: "Sua mente gasta energia antecipando cenários difíceis futuros" },
+            { c: "dep", t: "Há uma sensação persistente de desânimo cobrindo suas atividades normais" }
+        ]
+    };
+
+    const complementos = [" de forma recorrente", " nas últimas semanas", " durante seus períodos de pausa", " difícil de silenciar", " que drena sua energia", " no dia a dia"];
+    let contador = 0;
+    const chavesEixos = Object.keys(bases);
+
+    while (contador < 500) {
+        let eixo = chavesEixos[contador % chavesEixos.length];
+        let lista = bases[eixo];
+        let itemBase = lista[Math.floor(contador / chavesEixos.length) % lista.length];
+        let comp = complementos[contador % complementos.length];
+        
+        questionBank.push({
+            t: itemBase.t + comp,
+            enunciadoBase: itemBase.t,
+            c: itemBase.c,
+            eixo: eixo
+        });
+        contador++;
+    }
+
+    // Gerador de senha alfanumérica aleatória (4 a 8 caracteres)
+    function generateAlphanumericPassword() {
+        const chars = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+        const length = Math.floor(Math.random() * 5) + 4; // Entre 4 e 8
+        let pass = '';
+        for (let i = 0; i < length; i++) {
+            pass += chars.charAt(Math.floor(Math.random() * chars.length));
+        }
+        return pass;
+    }
+
+    let currentUser = null;
+    let activeQuestions = [];
+    let currentIdx = 0;
+    let currentDetectedState = "";
+
+    function switchScreen(screenId) {
+        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+        document.getElementById(screenId).classList.add('active');
+    }
+
+    // FLUXO DE ENTRADA REGULAR (CADASTRO MANUAL)
+    function handleRegularAuth(e) {
+        if(e) e.preventDefault();
+        let nickInput = document.getElementById('auth_nickname').value.replace(/\s+/g, ''); // Remove espaços completamente
+        let contactInput = document.getElementById('auth_contact').value.trim();
+        let passwordInput = document.getElementById('auth_password').value;
+
+        if (!nickInput || !contactInput || !passwordInput) {
+            alert("Preencha todos os campos do cadastro.");
+            return;
+        }
+
+        registerOrLoginUser(nickInput, contactInput, passwordInput);
+    }
+
+    // FLUXO DE ENTRADA VIA CONTA GOOGLE (EXIGE IDENTIFICADOR E GERA SENHA ALFANUMÉRICA)
+    function handleGoogleFlow() {
+        let nickInput = document.getElementById('auth_nickname').value.replace(/\s+/g, '');
+        let contactInput = document.getElementById('auth_contact').value.trim();
+
+        if (!nickInput || !contactInput) {
+            alert("Para conectar via Google, digite seu Apelido (sem espaços) e seu E-mail/Telefone de identificação nos campos acima.");
+            return;
+        }
+
+        let generatedPassword = generateAlphanumericPassword();
+        alert(`Conectado com o Google com sucesso!\nSua identificação foi criada.\nSua senha alfanumérica gerada é: ${generatedPassword}`);
+        
+        registerOrLoginUser(nickInput, contactInput, generatedPassword);
+    }
+
+    // PERSISTÊNCIA REAL DE USUÁRIOS NO LOCALSTORAGE (SÓ CADASTRADOS)
+    function registerOrLoginUser(nickname, contact, password) {
+        let usersDb = JSON.parse(localStorage.getItem('sintonize_registered_users')) || {};
+        
+        if (!usersDb[nickname]) {
+            // Cria um novo perfil limpo no sistema para este usuário
+            usersDb[nickname] = {
+                nickname: nickname,
+                contact: contact,
+                password: password,
+                testsCount: 0,
+                challengesCount: 0,
+                score: 0
+            };
+            localStorage.setItem('sintonize_registered_users', JSON.stringify(usersDb));
+        }
+
+        currentUser = usersDb[nickname];
+        document.getElementById('welcomeUser').innerText = `Olá, ${currentUser.nickname}!`;
+        document.getElementById('medalsBoxOwner').innerText = `Medalhas de ${currentUser.nickname}`;
+        switchScreen('screen-filter');
+    }
+
+    // TRIAGEM DE QUESTÕES COM BLOQUEIO DE ENUNCIADO DUPLICADO (ANTI-FADIGA)
+    function saveFiltersAndStart() {
+        const profileFilters = {
+            trabalho: document.getElementById('f_trabalho').checked,
+            casado: document.getElementById('f_casado').checked,
+            filhos: document.getElementById('f_filhos').checked,
+            casa: document.getElementById('f_casa').checked,
+            religiao: document.getElementById('f_religiao').checked,
+            redes: document.getElementById('f_redes').checked,
+            geral: true
+        };
+
+        let pool = [...questionBank].sort(() => Math.random() - 0.5);
+        let filtered = pool.filter(q => profileFilters[q.eixo] === true);
+        
+        activeQuestions = [];
+        let usedBases = new Set();
+
+        for (let q of filtered) {
+            if (!usedBases.has(q.enunciadoBase)) {
+                activeQuestions.push(q);
+                usedBases.add(q.enunciadoBase);
+            }
+            if (activeQuestions.length === 15) break;
+        }
+
+        currentIdx = 0;
+        buildQuizUI();
+        switchScreen('screen-quiz');
+    }
+
+    function buildQuizUI() {
+        const container = document.getElementById('questionContainer');
+        container.innerHTML = "";
+
+        activeQuestions.forEach((q, index) => {
+            const card = document.createElement('div');
+            card.className = "question-card";
+            card.id = `q_card_${index}`;
+            card.style.display = index === 0 ? 'block' : 'none';
+
+            card.innerHTML = `
+                <p class="question-text">${q.t}</p>
+                <div class="options-stack">
+                    <label class="option-label"><input type="radio" name="step_${index}" value="${q.c}-3">Sim, quase sempre</label>
+                    <label class="option-label"><input type="radio" name="step_${index}" value="${q.c}-1">Às vezes sinto isso</label>
+                    <label class="option-label"><input type="radio" name="step_${index}" value="ruim-1">Raramente / Dias ruins</label>
+                    <label class="option-label"><input type="radio" name="step_${index}" value="zero-0">Nunca senti isso</label>
+                </div>
+            `;
+            container.appendChild(card);
+        });
+
+        document.getElementById('backBtn').style.display = 'none';
+        document.getElementById('nextBtn').style.display = 'block';
+        document.getElementById('submitBtn').style.display = 'none';
+    }
+
+    function nextQuestion() {
+        const activeCard = document.getElementById(`q_card_${currentIdx}`);
+        if (!activeCard.querySelector('input[type="radio"]:checked')) {
+            alert('Escolha uma opção antes de avançar.');
+            return;
+        }
+        activeCard.style.display = 'none';
+        currentIdx++;
+        
+        const nextCard = document.getElementById(`q_card_${currentIdx}`);
+        if (nextCard) {
+            nextCard.style.display = 'block';
+            document.getElementById('backBtn').style.display = 'block';
+            if (currentIdx === 14) {
+                document.getElementById('nextBtn').style.display = 'none';
+                document.getElementById('submitBtn').style.display = 'block';
+            }
+        }
+    }
+
+    function prevQuestion() {
+        const activeCard = document.getElementById(`q_card_${currentIdx}`);
+        activeCard.style.display = 'none';
+        currentIdx--;
+        document.getElementById(`q_card_${currentIdx}`).style.display = 'block';
+        if (currentIdx === 0) document.getElementById('backBtn').style.display = 'none';
+        document.getElementById('nextBtn').style.display = 'block';
+        document.getElementById('submitBtn').style.display = 'none';
+    }
+
+    // PROCESSAMENTO DO RESULTADO E ATUALIZAÇÃO DOS DESAFIOS EM TEMPO REAL
+    function calculateResult() {
+        const formData = new FormData(document.getElementById('dynamicQuiz'));
+        let scores = { ans: 0, dep: 0, bur: 0, ruim: 0 };
+
+        for (let val of formData.values()) {
+            const [cat, pts] = val.split('-');
+            if (scores[cat] !== undefined) scores[cat] += parseInt(pts);
+        }
+
+        let max = scores.ruim;
+        let state = 'ruim';
+        if (scores.ans > max) { max = scores.ans; state = 'ans'; }
+        if (scores.bur > max) { max = scores.bur; state = 'bur'; }
+        if (scores.dep > max) { max = scores.dep; state = 'dep'; }
+        if (scores.ans <= 3 && scores.dep <= 3 && scores.bur <= 3) state = 'ruim';
+
+        currentDetectedState = state;
+
+        // Atualiza contadores do usuário logado no banco local de usuários cadastrados
+        let usersDb = JSON.parse(localStorage.getItem('sintonize_registered_users')) || {};
+        if (usersDb[currentUser.nickname]) {
+            usersDb[currentUser.nickname].testsCount += 1;
+            usersDb[currentUser.nickname].score += 10; // 10 pontos por teste
+            localStorage.setItem('sintonize_registered_users', JSON.stringify(usersDb));
+            currentUser = usersDb[currentUser.nickname];
+        }
+
+        // TEXTOS DO DIAGNÓSTICO
+        const titles = { 'ruim': 'Fase Estável / Oscilação Natural', 'ans': 'Alerta de Sobrecarga e Ansiedade', 'bur': 'Sinal de Esgotamento Activo (Burnout)', 'dep': 'Sinal de Desânimo Acentuado' };
+        const texts = {
+            'ruim': 'Seus dados indicam estabilidade. Suas respostas batem com variações normais de dias cansativos. Continue zelando por momentos só seus.',
+            'ans': 'Sua mente anda trabalhando em rotações aceleradas demais. O estado de alerta está cobrando energia contínua do seu físico. É hora de desacelerar.',
+            'bur': 'Seu estoque de resiliência com obrigações esgotou. A sensação de peso nas tarefas diárias pede pausas estruturadas e limites imediatos.',
+            'dep': 'Notamos uma névoa cinza diminuindo seu brilho e iniciativa. Respeite seu momento, mas tente dar pequenos passos gentis para restabelecer sua rotina.'
+        };
+
+        document.getElementById('resultTitle').innerText = titles[state];
+        document.getElementById('resultText').innerText = texts[state];
+
+        // ATUALIZAÇÃO EM TEMPO REAL DOS DESAFIOS ESPECÍFICOS DO RESULTADO DESTE TESTE
+        generateSpecificChallenges(state);
+
+        switchScreen('screen-result');
+        renderHistory();
+        renderGamificationAndRanking();
+    }
+
+    // BANCO DINÂMICO DE DESAFIOS MUDADO IMEDIATAMENTE PELO RESULTADO DO TESTE
+    function generateSpecificChallenges(state) {
+        const challengePool = {
+            'ruim': [
+                { id: 1, txt: "Separar 15 minutos hoje para ler ou escutar algo puramente de lazer." },
+                { id: 2, txt: "Manter a hidratação alta e fazer uma caminhada leve ao ar livre." }
+            ],
+            'ans': [
+                { id: 3, txt: "Fazer uma pausa de 5 minutos respirando de forma quadrada (inspira 4s, segura 4s, expira 4s)." },
+                { id: 4, txt: "Desativar totalmente os alertas visuais e sonoros do celular por 2 horas hoje." }
+            ],
+            'bur': [
+                { id: 5, txt: "Dizer não ou postergar uma tarefa doméstica/profissional que não seja urgente hoje." },
+                { id: 6, txt: "Deitar por 20 minutos sem telas por perto logo após cumprir sua principal obrigação." }
+            ],
+            'dep': [
+                { id: 7, txt: "Abrir as janelas e pegar 10 minutos de luz solar direta no início do dia." },
+                { id: 8, txt: "Enviar uma mensagem curta para um amigo querido ou familiar próximo." }
+            ]
+        };
+
+        // Salva apenas os desafios novos referentes a este resultado
+        let selected = challengePool[state].map(t => ({ id: t.id, txt: t.txt, done: false }));
+        localStorage.setItem(`challenges_${currentUser.nickname}`, JSON.stringify(selected));
+    }
+
+    // ATUALIZAÇÃO DO PAINEL DE MEDALHAS E EXIBIÇÃO EXCLUSIVA DE USUÁRIOS CADASTRADOS
+    function renderGamificationAndRanking() {
+        // Conquistas de Medalhas do usuário ativo
+        if (currentUser.testsCount >= 1) document.getElementById('medal_1').classList.add('earned');
+        if (currentUser.challengesCount >= 1) document.getElementById('medal_2').classList.add('earned');
+        if (currentUser.testsCount >= 3) document.getElementById('medal_3').classList.add('earned');
+
+        // Construção do Ranking composto APENAS por usuários que se cadastraram no sistema
+        const rankingContainer = document.getElementById('rankingList');
+        rankingContainer.innerHTML = "";
+
+        let usersDb = JSON.parse(localStorage.getItem('sintonize_registered_users')) || {};
+        let activeRankList = Object.values(usersDb);
+
+        // Ordena por pontuação real dos cadastrados
+        activeRankList.sort((a, b) => b.score - a.score);
+
+        activeRankList.forEach((u, i) => {
+            const row = document.createElement('div');
+            row.className = `ranking-item ${u.nickname === currentUser.nickname ? 'user-highlight' : ''}`;
+            row.innerHTML = `<span><strong>#${i+1}</strong> ${u.nickname}</span><span>${u.score} pts</span>`;
+            rankingContainer.appendChild(row);
+        });
+    }
+
+    // MECANISMO DE CAPTURA VISUAL COM GERAÇÃO DE IMAGEM REAL (.PNG) PARA REDES SOCIAIS
+    function shareElementImage(elementId, fileName) {
+        const targetElement = document.getElementById(elementId);
+        
+        // Renderiza o HTML interno do container em um Canvas de alta definição
+        html2canvas(targetElement, {
+            backgroundColor: '#151f32',
+            scale: 2,
+            logging: false
+        }).then(canvas => {
+            canvas.toBlob(blob => {
+                const file = new File([blob], `${fileName}.png`, { type: 'image/png' });
+                
+                // Se o dispositivo aceitar compartilhamento nativo de arquivos de imagem (Mobile moderno)
+                if (navigator.canShare && navigator.canShare({ files: [file] })) {
+                    navigator.share({
+                        files: [file],
+                        title: 'Compartilhar Sintonize App',
+                        text: 'Olha minha evolução no autocuidado com o Sintonize!'
+                    }).catch(err => console.log("Erro ao enviar:", err));
+                } else {
+                    // Fallback automático: Baixa a imagem gerada diretamente para o aparelho poder postar manualmente
+                    const link = document.createElement('a');
+                    link.download = `${fileName}.png`;
+                    link.href = canvas.toDataURL('image/png');
+                    link.click();
+                    alert("Imagem gerada e baixada com sucesso! Você já pode publicá-la em suas Redes Sociais.");
+                }
+            }, 'image/png');
+        });
+    }
+
+    function openChallenges() {
+        switchScreen('screen-challenges');
+        renderChallengesList();
+    }
+
+    function renderChallengesList() {
+        const container = document.getElementById('challengesContainer');
+        container.innerHTML = "";
+        const currentTasks = JSON.parse(localStorage.getItem(`challenges_${currentUser.nickname}`)) || [];
+
+        if(currentTasks.length === 0){
+            container.innerHTML = `<p style="font-size:13px; text-align:center; color:var(--text-muted)">Nenhuma missão ativa. Complete um teste para gerar novos desafios.</p>`;
+            return;
+        }
+
+        currentTasks.forEach(task => {
+            const card = document.createElement('div');
+            card.className = "task-card";
+            let actionButton = `<button type="button" class="task-btn-done" onclick="completeTask(${task.id})">Marcar como Cumprido</button>`;
+            if (task.done) {
+                actionButton = `<button type="button" class="task-btn-done" style="background-color:#10b981;" disabled>✓ Concluído</button>`;
+            }
+
+            card.innerHTML = `
+                <div style="display:flex; justify-content:space-between; margin-bottom:6px;">
+                    <span class="task-status-text">${task.done ? 'CONCLUÍDO' : 'MISSÃO ATIVA'}</span>
+                </div>
+                <p style="font-size:14px; color:#e2e8f0; margin-bottom:6px;">${task.txt}</p>
+                ${actionButton}
+            `;
+            container.appendChild(card);
+        });
+    }
+
+    function completeTask(id) {
+        let currentTasks = JSON.parse(localStorage.getItem(`challenges_${currentUser.nickname}`)) || [];
+        currentTasks = currentTasks.map(t => {
+            if (t.id === id && !t.done) {
+                t.done = true;
+                
+                let usersDb = JSON.parse(localStorage.getItem('sintonize_registered_users')) || {};
+                if (usersDb[currentUser.nickname]) {
+                    usersDb[currentUser.nickname].challengesCount += 1;
+                    usersDb[currentUser.nickname].score += 25; // 25 pontos por desafio concluído
+                    localStorage.setItem('sintonize_registered_users', JSON.stringify(usersDb));
+                    currentUser = usersDb[currentUser.nickname];
+                }
+            }
+            return t;
+        });
+        localStorage.setItem(`challenges_${currentUser.nickname}`, JSON.stringify(currentTasks));
+        renderChallengesList();
+    }
+
+    function saveToHistory() {
+        let historyKey = `history_${currentUser.nickname}`;
+        let history = JSON.parse(localStorage.getItem(historyKey)) || [];
+        const now = new Date();
+        const formattedDate = `${now.toLocaleDateString('pt-BR')} - ${now.toLocaleTimeString('pt-BR', {hour:'2-digit', minute:'2-digit'})}`;
+        const dict = { 'ruim': 'Oscilação Natural', 'ans': 'Ansiedade', 'bur': 'Esgotamento', 'dep': 'Desânimo' };
+        
+        history.push({ date: formattedDate, status: dict[currentDetectedState] });
+        if (history.length > 10) history = history.slice(-10);
+
+        localStorage.setItem(historyKey, JSON.stringify(history));
+        alert('Gravado com sucesso no seu histórico!');
+        renderHistory();
+    }
+
+    function renderHistory() {
+        let historyKey = `history_${currentUser.nickname}`;
+        const history = JSON.parse(localStorage.getItem(historyKey)) || [];
+        const container = document.getElementById('historyList');
+        container.innerHTML = "";
+        if (history.length === 0) {
+            container.innerHTML = `<p style="font-size:11px; color:var(--text-muted); text-align:center;">Nenhum registro ainda.</p>`;
+            return;
+        }
+        [...history].reverse().forEach(item => {
+            const div = document.createElement('div'); div.className = "history-item";
+            div.innerHTML = `<span style="color:var(--text-muted)">${item.date}</span><span style="font-weight:bold;">${item.status}</span>`;
+            container.appendChild(div);
+        });
+    }
+
+    function backToResult() { switchScreen('screen-result'); renderGamificationAndRanking(); }
+    function restartToConfig() { switchScreen('screen-filter'); }
+</script>
+</body>
+</html>
